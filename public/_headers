@@ -1,0 +1,6 @@
+/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+/open/*
+  Cache-Control: private, no-store
