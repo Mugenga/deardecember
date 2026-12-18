@@ -44,6 +44,7 @@ export const rw=(value:string)=>value.replace(/[\s()-]/g,"").replace(/^(\+?250|0
 export const money=(n:number)=>n?n.toLocaleString("en-US")+" RWF":"Free"
 export const nice=(s:string)=>s[0]?.toUpperCase()+s.slice(1).replaceAll("_"," ")
 export const errors:Record<string,string>={
+  CHRISTMAS_DISABLED:"Dear December is currently unavailable. Please try again later.",
   INVALID_AMOUNT:"Check the amount and try again.",MONEY_DISABLED:"Money gifts are currently unavailable.",
   USE_RECIPIENT_PHONE:"Use the number that received your tree link.",ALREADY_CLAIMED:"This withdrawal has already been requested. Reopen the gift for its status.",
   INVALID_OR_EXPIRED_CODE:"That code is incorrect or has expired. Try again or request a new code.",
