@@ -183,3 +183,29 @@ dialog h1{margin:10px 0 20px}
 .gift-price dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
 .gift-price div:last-child{border-top:1px solid #ccc;margin-top:6px;padding-top:10px;font-weight:bold;color:#005f6b}
 @media(max-width:420px){header .word{font-size:20px}header .account{max-width:35%;overflow:hidden}}
+
+.quantity,.copyline,.sendrow,.sendrow a{display:flex;align-items:center;justify-content:center;gap:10px}
+.quantity{margin:26px auto 10px}
+.quantity button{font-size:26px;background:#edf2ea;border-radius:50%}
+.quantity input{width:92px;text-align:center;margin:0;font:32px Georgia;padding:10px 4px}
+.per-gift,.cutoff,.approval{text-align:center}
+.cutoff{font-size:14px;margin-top:26px}
+.approval{padding:38px 4px;overflow-wrap:anywhere}
+.approval .spin{width:42px;height:42px;margin:10px 0 18px}
+.approval strong{white-space:nowrap}
+.count p{margin:0}
+dialog.share{position:fixed;inset:0 0 0 auto;border-radius:28px 0 0 28px;width:min(560px,100vw);height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:clamp(20px,4vw,44px);text-align:left}
+dialog.share h2{padding-right:35px;font-size:clamp(28px,5vw,40px)}
+.copyline{gap:0;border:1px solid var(--line);border-radius:20px;padding:5px;margin:22px 0 15px;background:#f2f0e8}
+.copyline input{font-size:15px;min-width:0;flex:1;background:transparent;border:none;padding:10px;margin:0}
+.copyline button,.storybutton{border:1px solid #24473940;border-radius:28px;background:var(--paper);font-size:15px}
+.sendrow a{padding:0 16px;text-decoration:none}
+.sendrow .primary{flex:1;padding:0 14px;white-space:nowrap}
+.story{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:24px;border-top:1px solid var(--line);margin-top:28px;padding-top:24px}
+.story h3{margin:0;font:26px Georgia}
+.story p,.share-note{font-size:15px}
+.storybutton{margin:3px 6px 3px 0;padding:0 14px}
+.preview{transform:rotate(-4deg);padding:0;border-radius:16px;box-shadow:0 10px 25px #233e3026;overflow:hidden;width:100%}
+.preview img{width:100%;display:block}
+.share-note{color:var(--pine);position:sticky;bottom:0;background:var(--paper);font-weight:600}
+@media(max-width:480px){dialog.share{border-radius:0}.story{gap:14px;grid-template-columns:28% 1fr}.storybutton{font-size:14px;padding:0 10px}.sendrow a{padding:0 9px}.copyline button{padding:0 8px}.copyline input{font-size:13px}.story h3{font-size:22px}}

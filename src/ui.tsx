@@ -59,24 +59,16 @@ export function Phone({value,set}:{value:string,set:(s:string)=>void}){
 }
 export function Count({tree}:{tree:Tree}){
   const {config}=useApp()
-  const [remaining,set]=useState(0)
-  useEffect(()=>{
-    const at=performance.now(),start=Date.parse(config.unlockAt)-Date.parse(config.serverTime)
-    const tick=()=>set(Math.max(0,Math.ceil((start-performance.now()+at)/1000)))
-    tick();const id=setInterval(tick,1000);return ()=>clearInterval(id)
-  },[config])
-  const unit=(n:number)=>String(n).padStart(2,"0")
-  return <div className="count"><strong>{tree.count} {tree.count===1?"gift":"gifts"} under the tree</strong>
-    {!tree.released&&<><span><Icon name="lock" size={15}/> Opens December 25 at midnight · Kigali</span>
-    <span className="digits">{Math.floor(remaining/86400)}d {unit(Math.floor(remaining/3600)%24)}h {unit(Math.floor(remaining/60)%60)}m {unit(remaining%60)}s</span></>}</div>
-}
-export function Share({tree}:{tree:Tree}){
-  const {toast}=useApp()
-  const url=location.origin+"/t/"+tree.shareToken
-  const text="Leave a gift under my Christmas tree"
-  return <div className="share"><label>Your invitation<input value={url} readOnly onFocus={e=>e.target.select()}/></label>
-  <button className="primary" onClick={()=>navigator.clipboard.writeText(url).then(()=>toast("Link copied")).catch(()=>toast("Select the link to copy it"))}><Icon name="copy"/>Copy link</button>
-  {navigator.share!==undefined&&<button className="link" onClick={()=>navigator.share({text,url}).catch(()=>{})}>Share</button>}
-  <a className="link" target="_blank" rel="noreferrer" href={"https://wa.me/?text="+encodeURIComponent(text+" "+url)}>WhatsApp</a></div>
+  const [now,setNow]=useState(Date.now())
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60000);return ()=>clearInterval(timer)},[])
+  const days=Math.max(0,Math.ceil((Date.parse(config.unlockAt)-now)/86400000))
+  const date=new Date(tree.createdAt).toLocaleDateString("en-US",{timeZone:"Africa/Kigali",month:"long",day:"numeric",year:"numeric"})
+  return <>
+    {tree.createdAt&&<p>Made on {date}</p>}
+    <div className="count"><strong>{tree.count} {tree.count===1?"gift":"gifts"} under the tree</strong>
+      {!tree.released&&<p>{tree.shareToken&&!tree.count?"Send your link so friends can leave you gifts. ":""}
+        {days>1?"They open in "+days+" days, on December 25.":"They open on December 25."}</p>}
+    </div>
+  </>
 }
 export function TreeStage({tree}:{tree:Tree}){return <Stage theme={tree.theme} parcels={tree.packages} seed={tree.seed}/>}

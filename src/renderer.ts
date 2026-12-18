@@ -99,10 +99,10 @@ export function render(canvas:HTMLCanvasElement){
       gl.uniform1i(uniform.count,targets.length)
       if(targets.length)gl.uniform3fv(uniform.gifts,targets.flat())
     },
-    frame(a:number,z:number,time:number,low:boolean,which:number,progress:number,pop:number){
-      const w=canvas.clientWidth,h=canvas.clientHeight
+    frame(a:number,z:number,time:number,low:boolean,which:number,progress:number,pop:number,exportSize?:number){
+      const w=exportSize||canvas.clientWidth,h=exportSize||canvas.clientHeight
       if(!h||!w)return
-      const ratio=low?1:Math.min(1.5,devicePixelRatio)
+      const ratio=exportSize||low?1:Math.min(1.5,devicePixelRatio)
       if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
         canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
         gl.viewport(0,0,canvas.width,canvas.height)

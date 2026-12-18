@@ -8,14 +8,14 @@ export const shapes=["cube","tall","flat","round"] as const,finishes=["matte","g
 export type Theme={version:1,style:typeof styles[number],color:Color,topper:typeof toppers[number],lights:typeof lights[number],ornaments:Decoration[]}
 export type Appearance={version:1,shape:typeof shapes[number],finish:typeof finishes[number],color:Color,ribbon:Color,ornament:Decoration|null}
 export type Parcel={appearance:Appearance,key:string,id?:string,opened?:boolean}
-export type Tree={theme:Theme,name:string,packages:Parcel[],count:number,released:boolean,shareToken?:string,channel?:"email"|"sms",seed:string}
+export type Tree={createdAt:string,theme:Theme,name:string,packages:Parcel[],count:number,released:boolean,shareToken?:string,channel?:"email"|"sms",seed:string}
 export type Direct={theme:Theme,name:string,channel:"email"|"sms",contact:string,notify:boolean}
 export type Card="holly"|"pink"|"night"
 export type Content={amount?:number,appearance:Appearance,message:string,anonymous:boolean,signature:string,decorated:boolean,card:Card|null}
 export type Draft={amount:number,paidTotal?:number,id:string,status:string,recipient:string,direct:Direct|null,theme:Theme,shareToken?:string,content:Content,media:string[],fee:number|null}
 export type Quote={principal:number,collectionFee:number,payoutFee:number,fee:number,total:number,quote:string,expires:string}
-export type Account={first:string,last:string,email:string,phone?:string,free:boolean,id:string}
-export type Config={money:boolean,moneyMin?:number,moneyMax?:number,season:number,mtnHelp:boolean,brand:string,serverTime:string,unlockAt:string,deliveryAt:string,closed:boolean,fee:number,support:string}
+export type Account={freeRemaining:number,paidRemaining:number,available:number,first:string,last:string,email:string,phone?:string,free:boolean,id:string}
+export type Config={freeAllowance:number,checkoutVersion:string,money:boolean,moneyMin?:number,moneyMax?:number,season:number,mtnHelp:boolean,brand:string,serverTime:string,unlockAt:string,deliveryAt:string,closed:boolean,fee:number,support:string}
 export type Payment={status:string,reference:string,network:string,amount:number}
 export const base:Theme={version:1,style:"ceramic",color:"pine",topper:"star",lights:"warm",ornaments:["bauble","star","bell","heart"]}
 export const present:Appearance={version:1,shape:"cube",finish:"glossy",color:"berry",ribbon:"gold",ornament:null}
@@ -54,7 +54,7 @@ export const errors:Record<string,string>={
   SUBMISSIONS_CLOSED:"Gift giving is closed for this Christmas.",CODE_DELIVERY_UNAVAILABLE:"We couldn’t send your code. Please try again later.",
   CONTACT_MERGE_SUPPORT:"Both contacts have trees. Contact support to keep your gifts together.",SIGNATURE_REQUIRED:"Sign your card or choose Anonymous.",
   LOCKED_UNTIL_CHRISTMAS:"Gifts open at midnight on Christmas Day.",NOT_FOUND:"This link has expired or is no longer available.",
-  QUOTE_CHANGED:"The price changed or expired. Review the new total before continuing.",PAYMENT_PENDING:"A payment is already in progress. Check your sent gifts.",
+  QUOTE_CHANGED:"Your gift count changed. Try again.",PAYMENT_PENDING:"A payment is already in progress. Check your sent gifts.",
   SIGN_IN_REQUIRED:"Please sign in again.",CLAIM_AVAILABLE:"A tree is waiting for you. Claim it to keep its decorations and gifts."
 }
 export function describe(e:unknown){return e instanceof ApiError?errors[e.code]||"We couldn’t complete that. Please try again.":"Check your connection and try again."}
