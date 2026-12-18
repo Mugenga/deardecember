@@ -53,7 +53,15 @@ function Home(){
     <button className="secondary" onClick={()=>go("/send")}><Icon name="gift"/>Send a gift</button></>}</div></main>
 }
 function Shared({token}:{token:string}){
-  const {go,config}=useApp(),{data:t,waiting}=useData<Tree>("/trees/share/"+token)
+  const {go,config,user}=useApp(),{data:t,waiting}=useData<Tree>("/trees/share/"+token)
+  useEffect(()=>{
+    if(!user||!t)return
+    let active=true
+    request<Tree>("/trees/me").then(mine=>{
+      if(active&&mine.seed===t.seed)go("/dashboard",true)
+    }).catch(()=>{})
+    return ()=>{active=false}
+  },[user?.id,t?.seed])
   if(!t)return waiting
   return <main className="shared"><TreeStage tree={t}/><section><h1>{t.name}’s <em>tree</em></h1><Count tree={t}/>
   {!config.closed?<><button className="primary" onClick={()=>go("/t/"+token+"/gift")}><Icon name="gift"/>Leave a gift</button><button className="link" onClick={()=>go("/tree/new")}>Make yours</button></>:<p>Gifting has closed.</p>}</section></main>
@@ -61,10 +69,10 @@ function Shared({token}:{token:string}){
 function MakeTree(){
   const {user,refresh,go,toast,config}=useApp()
   const {data:t,waiting}=useData<Tree>("/trees/me",true)
-  const [name,setName]=useState(user!.first),[theme,set]=useState<Theme>(base),[channel,select]=useState<"email"|"sms">("email")
+  const [name,setName]=useState(user!.first),[theme,set]=useState<Theme>(base),[channel,select]=useState<"email"|"sms">("sms")
   const [phone,number]=useState(""),[challenge,sent]=useState(""),[code,enter]=useState(""),[claim,offer]=useState(false)
   const {run,busy,error,fail}=useAction()
-  useEffect(()=>{if(t){setName(t.name);set(t.theme);select(t.channel||"email")}},[t])
+  useEffect(()=>{if(t){setName(t.name);set(t.theme);select(t.channel||"sms")}},[t])
   if(t===undefined)return waiting
   const verify=channel==="sms"&&!user?.phone
   function save(){run(async()=>{
@@ -79,7 +87,7 @@ function MakeTree(){
   return <Panel title={t?"Edit my tree":"Make my tree"} stage={<Stage theme={theme} parcels={t?.packages} seed={t?.seed}/>} error={error} footer={<button className="primary" disabled={busy||!name.trim()||config.closed&&!!t} onClick={save}>{busy?"Saving…":verify?challenge?"Verify & save":"Send SMS code":claim||config.closed?"Claim my tree":"Save & share"}<Icon name="arrow"/></button>}>
     <label>Display name<input maxLength={50} value={name} onChange={e=>setName(e.target.value)}/></label>
     <TreeForm theme={theme} set={set}/>
-    <Options label="How should we let you know?" values={["email","sms"] as const} value={channel} change={x=>{select(x);fail("")}}/>
+    <Options label="How should we let you know?" values={["sms","email"] as const} value={channel} change={x=>{select(x);fail("")}}/>
     {verify?<><Phone value={phone} set={s=>{number(s);sent("")}}/>{challenge&&<><label>SMS code<input inputMode="numeric" maxLength={6} value={code} onChange={e=>enter(e.target.value)}/></label><button onClick={()=>sent("")}>Request another code</button></>}</>:<p>{channel==="sms"?user?.phone:user?.email}</p>}
   </Panel>
 }
@@ -91,7 +99,7 @@ function Dashboard(){
   const {run,error}=useAction()
   return <Panel title={tab==="My tree"&&t?t.name+"’s tree":"Hi, "+user!.first} error={error} stage={t?<TreeStage tree={t}/>:<Stage theme={base}/>}>
     <Options label="Dashboard" values={["My tree","Sent gifts","Account"]} value={tab} change={select}/>
-    {tab==="My tree"?t===undefined?waiting:t?<><Count tree={t}/>{t.released?<button className="primary" onClick={()=>go("/open")}>Open my gifts</button>:<><Share tree={t}/><button className="link" onClick={()=>go("/tree/new")}>Edit tree</button></>}</>:
+    {tab==="My tree"?t===undefined?waiting:t?<><Count tree={t} owner/>{t.released?<button className="primary" onClick={()=>go("/open")}>Open my gifts</button>:<><Share tree={t}/><button className="link" onClick={()=>go("/tree/new")}>Edit tree</button></>}</>:
       <button className="primary" onClick={()=>go("/tree/new")}>{config.closed?"Claim a tree":"Make my tree"}</button>:tab==="Sent gifts"?<>
     <p>{user!.available===0?"You’ve used all your gifts.":user!.available===1?"You have one gift left.":"You have "+user!.available+" gifts left."}</p>
     {!config.closed&&<button className="primary" onClick={()=>go("/send")}>{user!.available?"Send a gift":"Buy gifts"}</button>}
@@ -100,7 +108,7 @@ function Dashboard(){
     {page>0&&<button className="link" onClick={()=>more(page-1)}>Previous</button>}{gifts.data?.length===25&&<button className="link" onClick={()=>more(page+1)}>More gifts</button>}</>:
     <><h2>{user?.first} {user?.last}</h2><p>{user?.email}</p><p>{user?.phone}</p>
       <button className="link" onClick={()=>go("/privacy")}>Privacy & support</button>
-      <button className="secondary" onClick={()=>run(async()=>{await request("/auth/logout",{});go("/");await refresh()})}>Sign out</button></>}
+      <button className="secondary" onClick={()=>run(async()=>{await request("/auth/logout",{});location.replace("/")})}>Sign out</button></>}
   </Panel>
 }
 function Privacy(){
@@ -114,6 +122,7 @@ function Privacy(){
   </Panel>
 }
 function App(){
+  const [sessionError,setSessionError]=useState("")
   const [path,route]=useState(location.pathname),[user,account]=useState<Account|null>(null),[ready,loaded]=useState(false)
   const config=useData<Config>("/config")
   const [login,open]=useState<{done:(u:Account)=>void}|null>(null),[message,toast]=useState("")
@@ -121,16 +130,29 @@ function App(){
   function go(url:string,replace=false){history[replace?"replaceState":"pushState"]({}, "",url);route(location.pathname);open(null);window.scrollTo(0,0)}
   function auth(cb:(u:Account)=>void){if(user?.first)cb(user);else open({done:cb})}
   async function refresh(){
-    const result=await request<Account>("/auth/me").catch(()=>null)
-    account(result);loaded(true);return result
+    setSessionError("")
+    try{
+      const result=await request<Account>("/auth/me")
+      account(result);loaded(true);return result
+    }catch(e){
+      if(e instanceof ApiError&&e.status===401){
+        account(null);loaded(true)
+      }else{
+        setSessionError("We couldn’t check your sign-in. Please try again.")
+        if(ready)toast(describe(e))
+      }
+      return null
+    }
   }
   useEffect(()=>{
-    refresh()
+    void refresh()
+  },[])
+  useEffect(()=>{
     const back=()=>{route(location.pathname);open(null)}
-    const network=()=>{status(navigator.onLine);if(navigator.onLine)config.retry()}
+    const network=()=>{status(navigator.onLine);if(navigator.onLine){config.retry();if(!ready)void refresh()}}
     addEventListener("popstate",back);addEventListener("online",network);addEventListener("offline",network)
     return ()=>{removeEventListener("popstate",back);removeEventListener("online",network);removeEventListener("offline",network)}
-  },[])
+  },[ready])
   useEffect(()=>{if(message){const id=setTimeout(()=>toast(""),3000);return ()=>clearTimeout(id)}},[message])
   const cfg=config.data,parts=path.split("/")
   const protect=["/dashboard","/tree/new","/open","/login","/send"].includes(path)||parts[1]==="gift"||(parts[1]==="t"&&parts[3]==="gift")
@@ -142,7 +164,8 @@ function App(){
     const id=setTimeout(()=>{if(remaining<2147483000)location.reload();else config.retry()},Math.min(2147483000,remaining+300))
     return ()=>clearTimeout(id)
   },[cfg])
-  if(!cfg||!ready)return config.waiting
+  if(!cfg)return config.waiting
+  if(!ready)return <Loading error={sessionError} retry={()=>void refresh()}/>
   const active=protect&&!user?.first?<Home/>:path==="/"?<Home/>:path==="/privacy"?<Privacy/>:path==="/dashboard"||path==="/login"?<Dashboard/>:path==="/tree/new"?<MakeTree/>:
     parts[1]==="open"?<Open token={parts[2]}/>:parts[1]==="t"&&!parts[3]?<Shared token={parts[2]}/>:
     parts[1]==="gift"&&parts[3]==="success"?<Success id={parts[2]}/>:parts[1]==="gift"||parts[1]==="t"||path==="/send"?<Gift token={parts[1]==="t"?parts[2]:undefined} id={parts[1]==="gift"?parts[2]:undefined}/>:<Home/>

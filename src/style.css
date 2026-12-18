@@ -194,6 +194,9 @@ dialog h1{margin:10px 0 20px}
 .approval .spin{width:42px;height:42px;margin:10px 0 18px}
 .approval strong{white-space:nowrap}
 .count p{margin:0}
+.tree-actions{display:grid;gap:10px;margin:12px 0}
+.tree-actions>button{width:100%}
+.copyline input{user-select:text;-webkit-user-select:text}
 dialog.share{position:fixed;inset:0 0 0 auto;border-radius:28px 0 0 28px;width:min(560px,100vw);height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:clamp(20px,4vw,44px);text-align:left}
 dialog.share h2{padding-right:35px;font-size:clamp(28px,5vw,40px)}
 .copyline{gap:0;border:1px solid var(--line);border-radius:20px;padding:5px;margin:22px 0 15px;background:#f2f0e8}

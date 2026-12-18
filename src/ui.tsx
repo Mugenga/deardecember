@@ -57,17 +57,18 @@ export function TreeForm({theme:t,set}:{theme:Theme,set:(t:Theme)=>void}){
 export function Phone({value,set}:{value:string,set:(s:string)=>void}){
   return <label>Phone number<span className="phone"><span>+250</span><input type="tel" inputMode="tel" autoComplete="tel" required placeholder="78 123 4567" value={value} onChange={e=>set(rw(e.target.value))}/></span></label>
 }
-export function Count({tree}:{tree:Tree}){
+export function Count({tree,owner=false}:{tree:Tree,owner?:boolean}){
   const {config}=useApp()
   const [now,setNow]=useState(Date.now())
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60000);return ()=>clearInterval(timer)},[])
   const days=Math.max(0,Math.ceil((Date.parse(config.unlockAt)-now)/86400000))
+  const opening=new Date(config.unlockAt).toLocaleDateString("en-US",{timeZone:"Africa/Kigali",month:"long",day:"numeric"})
   const date=new Date(tree.createdAt).toLocaleDateString("en-US",{timeZone:"Africa/Kigali",month:"long",day:"numeric",year:"numeric"})
   return <>
     {tree.createdAt&&<p>Made on {date}</p>}
     <div className="count"><strong>{tree.count} {tree.count===1?"gift":"gifts"} under the tree</strong>
-      {!tree.released&&<p>{tree.shareToken&&!tree.count?"Send your link so friends can leave you gifts. ":""}
-        {days>1?"They open in "+days+" days, on December 25.":"They open on December 25."}</p>}
+      {!tree.released&&<p>{owner?"You can open gifts under this tree on "+opening+".":
+        days>1?"They open in "+days+" days, on "+opening+".":"They open on "+opening+"."}</p>}
     </div>
   </>
 }

@@ -41,7 +41,7 @@ function Editor({draft,t}:{draft?:Draft,t?:Tree}){
     if(draft)return {...draft.content,amount:undefined}
     return {...initial,...(wrap?JSON.parse(wrap):{}),signature:user?.first||""}
   })
-  const [direct,change]=useState<Direct>(draft?.direct||{name:"",contact:"",channel:"email",notify:false,theme:base})
+  const [direct,change]=useState<Direct>(draft?.direct||{name:"",contact:"",channel:"sms",theme:base})
   const [media,images]=useState<string[]>(draft?.media||[]),[progress,percent]=useState<number|null>(null)
   const [quote,price]=useState<Quote>(),[consent,agree]=useState(false),[payment,paymentState]=useState<Payment>()
   const [needsGift,needGift]=useState(false),[confirmDelete,confirm]=useState(false)
@@ -139,9 +139,8 @@ function Editor({draft,t}:{draft?:Draft,t?:Tree}){
     back={pending||accepted||step===(invite?0:-1)?undefined:()=>to(step-1)}
     footer={footer} error={error} stage={<Stage theme={theme} parcels={step===-1?[]:parcels} seed={t?.seed}/>}>
     {pending?<Approval network={payment?.network||""} reference={payment?.reference} review={payment?.status==="review"}/>:step===-1?<><label>Their name<input maxLength={50} value={direct.name} placeholder="First name" onChange={e=>change({...direct,name:e.target.value})}/></label>
-      <Options label="Send by" values={["email","sms"] as const} value={direct.channel} change={channel=>change({...direct,channel,contact:""})}/>
+      <Options label="Send by" values={["sms","email"] as const} value={direct.channel} change={channel=>{if(channel!==direct.channel)change({...direct,channel,contact:""})}}/>
       {direct.channel==="sms"?<Phone value={direct.contact} set={contact=>change({...direct,contact})}/>:<label>Their email<input type="email" value={direct.contact} placeholder="friend@example.com" onChange={e=>change({...direct,contact:e.target.value})}/></label>}
-      <label className="tick"><input type="checkbox" checked={direct.notify} onChange={e=>change({...direct,notify:e.target.checked})}/>Tell them a gift is waiting</label>
       <details><summary>Choose their tree</summary><TreeForm theme={theme} set={theme=>change({...direct,theme})}/></details></>:<>
       {!accepted&&<nav className="steps">{steps.map((x,i)=><button key={x} disabled={i>step||busy} aria-current={i===step?"step":undefined} onClick={()=>to(i)}>{x}</button>)}</nav>}
       {step===0?<><Options label="Shape" values={shapes} value={appearance.shape} change={shape=>decorate({shape})} art={name=><Icon name={name} size={32}/>}/>

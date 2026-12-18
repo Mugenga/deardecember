@@ -9,7 +9,7 @@ export type Theme={version:1,style:typeof styles[number],color:Color,topper:type
 export type Appearance={version:1,shape:typeof shapes[number],finish:typeof finishes[number],color:Color,ribbon:Color,ornament:Decoration|null}
 export type Parcel={appearance:Appearance,key:string,id?:string,opened?:boolean}
 export type Tree={createdAt:string,theme:Theme,name:string,packages:Parcel[],count:number,released:boolean,shareToken?:string,channel?:"email"|"sms",seed:string}
-export type Direct={theme:Theme,name:string,channel:"email"|"sms",contact:string,notify:boolean}
+export type Direct={theme:Theme,name:string,channel:"email"|"sms",contact:string}
 export type Card="holly"|"pink"|"night"
 export type Content={amount?:number,appearance:Appearance,message:string,anonymous:boolean,signature:string,decorated:boolean,card:Card|null}
 export type Draft={amount:number,paidTotal?:number,id:string,status:string,recipient:string,direct:Direct|null,theme:Theme,shareToken?:string,content:Content,media:string[],fee:number|null}
@@ -42,7 +42,7 @@ export function upload(path:string,file:File,progress:(x:number)=>void){
 }
 export const rw=(value:string)=>value.replace(/[\s()-]/g,"").replace(/^(\+?250|0)/,"").slice(0,12)
 export const money=(n:number)=>n?n.toLocaleString("en-US")+" RWF":"Free"
-export const nice=(s:string)=>s[0]?.toUpperCase()+s.slice(1).replaceAll("_"," ")
+export const nice=(s:string)=>s==="sms"?"SMS":s[0]?.toUpperCase()+s.slice(1).replaceAll("_"," ")
 export const errors:Record<string,string>={
   CHRISTMAS_DISABLED:"Dear December is currently unavailable. Please try again later.",
   INVALID_AMOUNT:"Check the amount and try again.",MONEY_DISABLED:"Money gifts are currently unavailable.",

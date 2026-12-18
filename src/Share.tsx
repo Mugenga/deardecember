@@ -56,24 +56,46 @@ async function storyImage(tree:Tree,url:string,brand:string,unlock:string){
 }
 
 export function Share({tree}:{tree:Tree}){
+  const {config,go}=useApp()
+  const [open,setOpen]=useState(false)
+  if(config.closed||tree.released)return null
+  return <div className="tree-actions">
+    {tree.shareToken&&<button className="primary" onClick={()=>setOpen(true)}>
+      {tree.count?"Invite more gifters":"Share my tree"}
+    </button>}
+    <button className="secondary" onClick={()=>go("/send")}><Icon name="gift"/>Gift your friends</button>
+    {open&&tree.shareToken&&<ShareDialog tree={tree} onClose={()=>setOpen(false)}/>}
+  </div>
+}
+
+function ShareDialog({tree,onClose}:{tree:Tree,onClose:()=>void}){
   const {config}=useApp()
   const dialog=useRef<HTMLDialogElement>(null)
-  const [open,setOpen]=useState(false),[message,setMessage]=useState("")
+  const linkField=useRef<HTMLInputElement>(null)
+  const [message,setMessage]=useState("")
   const [card,setCard]=useState<{file:File,src:string}>()
   const url=location.origin+"/t/"+tree.shareToken
   const text="Leave a gift under my Christmas tree 🎄"
   useEffect(()=>{
-    if(!open)return
     dialog.current?.showModal()
     let active=true,src=""
     storyImage(tree,url,config.brand,config.unlockAt).then(file=>{
       if(active){src=URL.createObjectURL(file);setCard({file,src})}
     }).catch(()=>{if(active)setMessage("Couldn’t make your story. You can still share the link.")})
     return ()=>{active=false;if(src)URL.revokeObjectURL(src)}
-  },[open,tree,url,config.brand,config.unlockAt])
+  },[tree,url,config.brand,config.unlockAt])
   async function copy(){
     try{await navigator.clipboard.writeText(url);setMessage("Link copied")}
-    catch{dialog.current?.querySelector("input")?.select();setMessage("Select and copy your link.")}
+    catch{
+      const input=linkField.current
+      if(!input)return
+      input.focus()
+      input.select()
+      input.setSelectionRange(0,url.length)
+      let copied=false
+      try{copied=document.execCommand("copy")}catch{}
+      setMessage(copied?"Link copied":"Your link is selected. Tap and hold to copy it.")
+    }
   }
   function save(){
     if(!card)return
@@ -90,13 +112,12 @@ export function Share({tree}:{tree:Tree}){
     if(target){save();setMessage("Add the saved image to your "+target+".")}
     else await copy()
   }
-  return <>
-    <button className="primary" onClick={()=>{setOpen(true);setMessage("")}}>Share my tree</button>
-    {open&&<dialog className="share" ref={dialog} aria-label="Share your tree" onClose={()=>{setOpen(false);setCard(undefined)}}>
+  return <dialog className="share" ref={dialog} aria-label="Share your tree" onClose={onClose}>
       <button className="close" aria-label="Close sharing" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       <h2>Share your tree</h2><p>Anyone with this link can leave you a gift. Only you open them.</p>
-      <div className="copyline"><input aria-label="Your tree link" readOnly value={url} onFocus={e=>e.target.select()}/>
-        <button onClick={copy}><Icon name="copy" size={18}/>Copy link</button></div>
+      <div className="copyline"><input ref={linkField} aria-label="Your tree link" readOnly value={url} onFocus={e=>e.target.select()}/>
+        <button onClick={copy}><Icon name="copy" size={18}/>{message==="Link copied"?"Copied!":"Copy link"}</button></div>
+      <p className="share-note" role="status">{message}</p>
       <div className="sendrow"><button className="primary" onClick={()=>share()}>Send link</button>
         <a className="secondary" href={"https://wa.me/?text="+encodeURIComponent(text+" "+url)} target="_blank" rel="noreferrer"><Mark index={0}/>WhatsApp</a></div>
       <div className="story"><div>{card?<button className="preview" aria-label="Save story image" onClick={save}><img src={card.src} alt={tree.name+"’s tree"}/></button>:<span className="spin"/>}</div>
@@ -104,7 +125,5 @@ export function Share({tree}:{tree:Tree}){
           {targets.map((target,i)=><button className="storybutton" disabled={!card} key={target} onClick={()=>share(target)}><Mark index={i}/>{target}</button>)}
         </div>
       </div>
-      <p className="share-note" role="status">{message}</p>
-    </dialog>}
-  </>
+    </dialog>
 }

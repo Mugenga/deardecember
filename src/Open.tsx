@@ -3,6 +3,7 @@ import {Tree,request,Card,money} from "./domain"
 import {Stage,Icon} from "./Stage"
 import {Phone,Panel,useAction,useApp,useData,Count} from "./ui"
 import {Photos,Postcard} from "./Gift"
+import {Share} from "./Share"
 type Reveal={amount?:number,withdrawal?:string,message:string,signature:string,media:string[],card:Card|null}
 export function Open({token}:{token?:string}){
   const path=token?"/open/"+token:"/trees/me"
@@ -28,7 +29,8 @@ export function Open({token}:{token?:string}){
     stage={<Stage theme={t.theme} parcels={parcels} seed={t.seed} opening={selected} pick={t.released?i=>pick(i+offset):undefined}/>}
     footer={opened?<button className="primary" onClick={back}>Back to tree</button>:undefined}>
     {opened?<><Postcard value={opened.g}/>{!!opened.g.amount&&<Withdrawal path={path+"/gifts/"+opened.id} amount={opened.g.amount} state={opened.g.withdrawal!}/>}<Photos path={path+"/gifts/"+opened.id} media={opened.g.media}/></>:<>
-      <Count tree={t}/>
+      <Count tree={t} owner/>
+      {!t.released&&<Share tree={t}/>}
       {t.released&&t.packages.map((p,i)=><button className="row" disabled={busy} key={p.key} onClick={()=>pick(i)}><Icon name="gift"/>Gift {i+1}<small>{p.key===selected?"Opening…":p.opened?"Open again":"Unwrap"}</small><Icon name="arrow"/></button>)}
       {t.released&&!t.count&&<p>No gifts under your tree yet.</p>}
       <button className="link" disabled={busy} onClick={()=>run(async()=>{await request(path+"/suppress",{});toast("Tree notifications stopped")})}>Stop tree notifications</button>
